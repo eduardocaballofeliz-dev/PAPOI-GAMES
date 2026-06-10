@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paint App - Screen5</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Contenedor simulador del Celular */
+        .phone-container {
+            width: 360px;
+            height: 740px;
+            background: #ffffff;
+            border: 12px solid #222;
+            border-radius: 36px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* --- EL LIENZO (CANVAS) --- */
+        #canvas-paint {
+            flex: 1; /* Ocupa todo el espacio disponible arriba */
+            width: 100%;
+            background-color: #ffffff;
+            cursor: crosshair;
+            touch-action: none; /* Evita que la pantalla se mueva en celulares al dibujar */
+        }
+
+        /* --- ZONA DE BOTONES (BARRA INFERIOR CIAN) --- */
+        .bottom-panel {
+            background-color: #00ffff; /* Fondo cian */
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            border-top: 2px solid #00cccc;
+        }
+
+        /* Filas horizontales para los botones */
+        .button-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        /* Botón base para los colores */
+        .color-btn {
+            flex: 1;
+            padding: 10px 0;
+            border: 2px solid #333;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 1px 1px 2px #000;
+            cursor: pointer;
+            text-transform: uppercase;
+            text-align: center;
+        }
+
+        /* Colores específicos */
+        .btn-negro { background-color: #555555; }
+        .btn-azul { background-color: #0000ff; }
+        .btn-rojo { background-color: #ff0000; }
+        .btn-verde { background-color: #00cc00; }
+        .btn-amarillo { background-color: #ffff00; color: #000; text-shadow: none; }
+        .btn-morado { background-color: #ff00ff; }
+
+        /* Botón activo (color seleccionado actualmente) */
+        .color-btn.active {
+            border: 3px solid #ffffff;
+            box-shadow: 0 0 8px rgba(0,0,0,0.6);
+        }
+
+        /* Fila de herramientas (Borrar, Imprimir, Menú) */
+        .tools-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 6px;
+            margin-top: 4px;
+        }
+
+        .tool-btn {
+            flex: 1;
+            padding: 8px 0;
+            background-color: #e0e0e0;
+            border: 2px solid #666;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: bold;
+            color: #333;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .tool-btn:active {
+            background-color: #bbbbbb;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        
+        <canvas id="canvas-paint"></canvas>
+
+        <div class="bottom-panel">
+            
+            <div class="button-row">
+                <div class="color-btn btn-negro active" onclick="cambiarColor('#000000', this)">Negro</div>
+                <div class="color-btn btn-azul" onclick="cambiarColor('#0000ff', this)">Azul</div>
+                <div class="color-btn btn-rojo" onclick="cambiarColor('#ff0000', this)">Rojo</div>
+            </div>
+
+            <div class="button-row">
+                <div class="color-btn btn-verde" onclick="cambiarColor('#00cc00', this)">Verde</div>
+                <div class="color-btn btn-amarillo" onclick="cambiarColor('#ffff00', this)">Amarillo</div>
+                <div class="color-btn btn-morado" onclick="cambiarColor('#ff00ff', this)">Morado</div>
+            </div>
+
+            <div class="tools-row">
+                <button class="tool-btn" onclick="borrarLienzo()">Borrar</button>
+                <button class="tool-btn" onclick="imprimirLienzo()">Imprimir</button>
+                <button class="tool-btn" onclick="volverMenu()">Menu</button>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('canvas-paint');
+        const ctx = canvas.getContext('2d');
+
+        let dibujando = false;
+        let colorActual = '#000000'; 
+        let grosorPincel = 4;
+
+        // Ajustar el tamaño interno del canvas a su tamaño real en pantalla
+        function ajustarCanvas() {
+            canvas.width = canvas.offsetWidth;
+            canvas.height = canvas.offsetHeight;
+            
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+        }
+
+        // --- DETECTAR ACCIONES DE DIBUJO ---
+        
+        function empezarDibujo(e) {
+            dibujando = true;
+            ctx.beginPath();
+            const pos = obtenerCoordenadas(e);
+            ctx.moveTo(pos.x, pos.y);
+        }
+
+        function dibujar(e) {
+            if (!dibujando) return;
+            e.preventDefault(); 
+
+            const pos = obtenerCoordenadas(e);
+            ctx.lineTo(pos.x, pos.y);
+            ctx.strokeStyle = colorActual;
+            ctx.lineWidth = grosorPincel;
+            ctx.stroke();
+        }
+
+        function detenerDibujo() {
+            dibujando = false;
+            ctx.closePath();
+        }
+
+        function obtenerCoordenadas(e) {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            return {
+                x: clientX - rect.left,
+                y: clientY - rect.top
+            };
+        }
+
+        // --- FUNCIONES DE LOS BOTONES ---
+
+        function cambiarColor(nuevoColor, botonElemento) {
+            colorActual = nuevoColor;
+            document.querySelectorAll('.color-btn').forEach(btn => btn.classList.remove('active'));
+            botonElemento.classList.add('active');
+        }
+
+        function borrarLienzo() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+
+        // --- EXPORTAR A PDF E IMPRIMIR ---
+        function imprimirLienzo() {
+            // Convertimos el Canvas a una imagen Base64
+            const imagenData = canvas.toDataURL('image/png');
+
+            // Abrimos una pestaña o ventana oculta temporal
+            const ventanaImpresion = window.open('', '_blank');
+            
+            // Le inyectamos la estructura limpia para que la hoja solo contenga el dibujo centrado
+            ventanaImpresion.document.write(`
+                <html>
+                <head>
+                    <title>Imprimir Dibujo - Papoi</title>
+                    <style>
+                        body {
+                            margin: 0;
+                            display: flex;
+                            justify-content: center;
+                            align-items: center;
+                            height: 100vh;
+                            background-color: #fff;
+                        }
+                        img {
+                            max-width: 100%;
+                            max-height: 100%;
+                            object-fit: contain;
+                        }
+                        @page {
+                            size: auto;
+                            margin: 0mm;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <img src="${imagenData}" onload="window.print(); window.close();">
+                </body>
+                </html>
+            `);
+            
+            ventanaImpresion.document.close();
+        }
+
+        // Botón MENU vinculado a la pantalla de juegos
+        function volverMenu() {
+            window.location.href = 'menu.html';
+        }
+
+        // --- INICIALIZADORES DE EVENTOS ---
+        
+        canvas.addEventListener('mousedown', empezarDibujo);
+        canvas.addEventListener('mousemove', dibujar);
+        window.addEventListener('mouseup', detenerDibujo);
+
+        canvas.addEventListener('touchstart', empezarDibujo);
+        canvas.addEventListener('touchmove', dibujar);
+        window.addEventListener('touchend', detenerDibujo);
+
+        window.onload = ajustarCanvas;
+    </script>
+</body>
+</html>

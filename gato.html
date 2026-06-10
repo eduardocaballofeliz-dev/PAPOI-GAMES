@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Papoi Game - Tres en Raya Progresivo</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Black', Impact, sans-serif;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            user-select: none;
+        }
+
+        /* Contenedor del Celular */
+        .phone-container {
+            width: 360px;
+            height: 740px;
+            background: #ffffff;
+            border: 12px solid #222;
+            border-radius: 36px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding-bottom: 20px;
+        }
+
+        /* Encabezado e indicador de estado */
+        .header-container {
+            width: 100%;
+            text-align: center;
+            padding: 15px 0;
+            background-color: #ffffff;
+            border-bottom: 2px solid #000;
+        }
+
+        .level-badge {
+            font-size: 1.1rem;
+            color: #1e88e5;
+            margin-bottom: 3px;
+        }
+
+        .status-text {
+            font-size: 1.2rem;
+            color: #333;
+        }
+
+        /* --- TABLERO DEL GATO --- */
+        .game-board {
+            width: 320px;
+            height: 320px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px;
+            background-color: #000000;
+            border: 10px solid #000000;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+
+        /* Cada casilla del tablero */
+        .cell {
+            background-color: #fafafa;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .cell:active {
+            background-color: #eee;
+        }
+
+        /* Estilo para tus marcas (X - Azul) */
+        .cell.x-mark {
+            color: #0000ff;
+            text-shadow: 2px 2px 0px rgba(0, 0, 255, 0.1);
+        }
+
+        /* Estilo para las marcas del Bot (O - Rojo) */
+        .cell.o-mark {
+            color: #ff0000;
+            text-shadow: 2px 2px 0px rgba(255, 0, 0, 0.1);
+        }
+
+        /* --- SECCIÓN DE BOTONES INFERIORES --- */
+        .button-arrangement {
+            width: 100%;
+            display: flex;
+            justify-content: space-around;
+            padding: 0 20px;
+            gap: 15px;
+        }
+
+        .btn-style {
+            padding: 12px 0;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #000000;
+            border: 3px solid #000000;
+            box-shadow: 3px 3px 0px #000;
+            cursor: pointer;
+            text-transform: uppercase;
+            flex: 1;
+            text-align: center;
+            border-radius: 4px;
+        }
+
+        .menu-btn {
+            background-color: #d9d9d9;
+            text-decoration: none;
+            display: block;
+            color: #000;
+        }
+
+        .reset-btn {
+            background-color: #ffcc00;
+        }
+
+        .btn-style:active {
+            transform: translate(2px, 2px);
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        
+        <div class="header-container">
+            <div id="level-indicator" class="level-badge">NIVEL: 1</div>
+            <div id="status" class="status-text">TU TURNO (X)</div>
+        </div>
+
+        <div class="game-board" id="board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+
+        <div class="button-arrangement">
+            <a href="menu.html" class="btn-style menu-btn">MENU</a>
+            <button class="btn-style reset-btn" onclick="reiniciarTablero()">REINICIAR</button>
+        </div>
+
+    </div>
+
+    <script>
+        const boardElement = document.getElementById('board');
+        const statusElement = document.getElementById('status');
+        const levelElement = document.getElementById('level-indicator');
+        const cells = document.querySelectorAll('.cell');
+        
+        let tablero = ["", "", "", "", "", "", "", "", ""];
+        let juegoActivo = true;
+
+        // Cargar nivel desde TinyDB (LocalStorage)
+        let nivelGato = parseInt(localStorage.getItem('tinyBD_gato_nivel')) || 1;
+
+        const combinacionesGanadoras = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8], // Horizontales
+            [0, 3, 6], [1, 4, 7], [2, 5, 8], // Verticales
+            [0, 4, 8], [2, 4, 6]             // Diagonales
+        ];
+
+        function actualizarInterfaz() {
+            levelElement.textContent = `NIVEL: ${nivelGato}`;
+        }
+
+        // --- TURNO JUGADOR (X) ---
+        cells.forEach(cell => {
+            cell.addEventListener('click', (e) => {
+                const index = e.target.getAttribute('data-index');
+                if (tablero[index] !== "" || !juegoActivo) return;
+
+                ejecutarMovimiento(index, "X", "x-mark");
+
+                if (juegoActivo && tablero.includes("")) {
+                    statusElement.textContent = "PENSANDO BOT...";
+                    juegoActivo = false; 
+                    setTimeout(movimientoBot, 400); 
+                }
+            });
+        });
+
+        // --- MOVIMIENTO CON INTELIGENCIA EVOLUTIVA (O) ---
+        function movimientoBot() {
+            let casillasLibres = [];
+            tablero.forEach((val, idx) => { if (val === "") casillasLibres.push(idx); });
+
+            if (casillasLibres.length === 0) return;
+
+            // Determinar probabilidad de acierto inteligente según el nivel
+            let probabilidadPensar = 0.0; 
+            if (nivelGato === 2) probabilidadPensar = 0.40;
+            if (nivelGato === 3) probabilidadPensar = 0.70;
+            if (nivelGato >= 4)  probabilidadPensar = 0.95;
+
+            let eleccionBot = -1;
+
+            if (Math.random() < probabilidadPensar) {
+                eleccionBot = buscarCasillaCritica("O");
+                
+                if (eleccionBot === -1) {
+                    eleccionBot = buscarCasillaCritica("X");
+                }
+            }
+
+            if (eleccionBot === -1) {
+                eleccionBot = casillasLibres[Math.floor(Math.random() * casillasLibres.length)];
+            }
+
+            juegoActivo = true; 
+            ejecutarMovimiento(eleccionBot, "O", "o-mark");
+            
+            if (juegoActivo) {
+                statusElement.textContent = "TU TURNO (X)";
+            }
+        }
+
+        function buscarCasillaCritica(jugador) {
+            for (let i = 0; i < combinacionesGanadoras.length; i++) {
+                const [a, b, c] = combinacionesGanadoras[i];
+                let conteoJugador = 0;
+                let vacioIndex = -1;
+
+                if (tablero[a] === jugador) conteoJugador++; else if (tablero[a] === "") vacioIndex = a;
+                if (tablero[b] === jugador) conteoJugador++; else if (tablero[b] === "") vacioIndex = b;
+                if (tablero[c] === jugador) conteoJugador++; else if (tablero[c] === "") vacioIndex = c;
+
+                if (conteoJugador === 2 && vacioIndex !== -1) {
+                    return vacioIndex; 
+                }
+            }
+            return -1;
+        }
+
+        function ejecutarMovimiento(index, jugador, claseEstilo) {
+            tablero[index] = jugador;
+            cells[index].textContent = jugador;
+            cells[index].classList.add(claseEstilo);
+
+            verificarGanador();
+        }
+
+        function verificarGanador() {
+            let alguienGano = false;
+
+            for (let i = 0; i < combinacionesGanadoras.length; i++) {
+                const [a, b, c] = combinacionesGanadoras[i];
+                if (tablero[a] && tablero[a] === tablero[b] && tablero[a] === tablero[c]) {
+                    alguienGano = true;
+                    finalizarPartida(tablero[a]);
+                    break;
+                }
+            }
+
+            if (!alguienGano && !tablero.includes("")) {
+                juegoActivo = false;
+                statusElement.textContent = "¡EMPATE, QUEDARON GATOS!";
+                statusElement.style.color = "#ff9100";
+                setTimeout(reiniciarTablero, 2000); 
+            }
+        }
+
+        function finalizarPartida(ganador) {
+            juegoActivo = false;
+            if (ganador === "X") {
+                nivelGato += 1; 
+                localStorage.setItem('tinyBD_gato_nivel', nivelGato);
+                statusElement.textContent = `🏆 ¡GANASTE! Pasas al Nivel ${nivelGato}`;
+                statusElement.style.color = "#2e7d32";
+            } else {
+                statusElement.textContent = "❌ ¡TE GANÓ EL BOT!";
+                statusElement.style.color = "#e53935";
+            }
+            actualizarInterfaz();
+        }
+
+        function reiniciarTablero() {
+            tablero = ["", "", "", "", "", "", "", "", ""];
+            juegoActivo = true;
+            statusElement.textContent = "TU TURNO (X)";
+            statusElement.style.color = "#333";
+            cells.forEach(cell => {
+                cell.textContent = "";
+                cell.className = "cell";
+            });
+        }
+
+        const btnReset = document.querySelector('.reset-btn');
+        btnReset.addEventListener('dblclick', () => {
+            if (confirm("¿Quieres restablecer al Bot al Nivel 1?")) {
+                localStorage.removeItem('tinyBD_gato_nivel');
+                nivelGato = 1;
+                actualizarInterfaz();
+                reiniciarTablero();
+            }
+        });
+
+        // Configuración inicial
+        actualizarInterfaz();
+    </script>
+</body>
+</html>

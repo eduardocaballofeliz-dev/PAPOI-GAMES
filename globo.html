@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Papoi Game - Cuidar el Globo</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: sans-serif;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Contenedor del Celular */
+        .phone-container {
+            width: 360px;
+            height: 740px;
+            background: #9fa8da; /* Color lavanda/azul de tu captura */
+            border: 12px solid #222;
+            border-radius: 36px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            overflow: hidden;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding-bottom: 20px;
+            user-select: none;
+        }
+
+        /* Marcador de Puntos Superior (LBLPUNTOS) */
+        .score-container {
+            width: 100%;
+            text-align: center;
+            padding-top: 15px;
+            font-size: 3rem;
+            font-weight: bold;
+            color: #000000;
+        }
+
+        /* --- LIENZO DE JUEGO (Lienzo1) --- */
+        .game-canvas {
+            width: 100%;
+            height: 520px;
+            background-color: #9fa8da; /* Color de fondo del lienzo */
+            position: relative;
+            overflow: hidden;
+            border-top: 2px solid #000;
+        }
+
+        /* Suelo Verde (SUELO) */
+        .floor {
+            width: 100%;
+            height: 35px;
+            background-color: #2e7d32; /* Verde pasto */
+            border-top: 2px solid #000;
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            z-index: 3;
+        }
+
+        /* El Globo Animado (GLOBO) */
+        .balloon {
+            width: 55px;
+            height: 70px;
+            background-color: #81d4fa; /* Celeste claro del globo */
+            border: 2px solid #000;
+            border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+            position: absolute;
+            bottom: 45px; /* Por encima del suelo */
+            left: 150px;
+            z-index: 4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Nudo inferior del globo */
+        .balloon::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 22px;
+            border-left: 5px solid transparent;
+            border-right: 5px solid transparent;
+            border-bottom: 8px solid #000;
+        }
+
+        /* Carita pintada dentro del globo */
+        .balloon-face {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Ojos del globo */
+        .balloon-face::before {
+            content: '👀';
+            font-size: 20px;
+            position: absolute;
+            top: 15px;
+            left: 14px;
+        }
+
+        /* Sonrisa */
+        .balloon-face::after {
+            content: ')';
+            font-size: 16px;
+            font-weight: bold;
+            position: absolute;
+            top: 32px;
+            left: 24px;
+            transform: rotate(90deg);
+        }
+
+        /* --- LAS FLECHAS (FLECHA1 y FLECHA2) --- */
+        .arrow {
+            width: 6px;
+            height: 50px;
+            background-color: #000000;
+            position: absolute;
+            top: -60px;
+            z-index: 2;
+        }
+
+        /* Punta e hilos de la flecha negra */
+        .arrow::after {
+            content: '';
+            position: absolute;
+            bottom: -15px;
+            left: -10px;
+            border-left: 13px solid transparent;
+            border-right: 13px solid transparent;
+            border-top: 18px solid #000000;
+        }
+
+        /* --- DISPOSICIÓN HORIZONTAL PARA BOTONES (HorizontalArrangement) --- */
+        .button-arrangement {
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            padding: 0 20px;
+        }
+
+        .app-inventor-btn {
+            padding: 8px 16px;
+            font-size: 1rem;
+            font-weight: bold;
+            color: #000000;
+            background-color: #d9d9d9; /* Gris clásico de botones */
+            border: 2px solid #000000;
+            box-shadow: 1px 1px 0px #000;
+            cursor: pointer;
+            text-transform: uppercase;
+            min-width: 110px;
+            text-align: center;
+        }
+
+        .app-inventor-btn:active {
+            transform: translate(1px, 1px);
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        
+        <!-- Marcador superior -->
+        <div id="score-display" class="score-container">00</div>
+
+        <!-- Lienzo1 -->
+        <div class="game-canvas" id="canvas1">
+            
+            <!-- Globo -->
+            <div class="balloon" id="globo">
+                <div class="balloon-face"></div>
+            </div>
+
+            <!-- Suelo verde fijo -->
+            <div class="floor" id="suelo"></div>
+        </div>
+
+        <!-- HorizontalArrangement (Botones de control) -->
+        <div class="button-arrangement">
+            <button class="app-inventor-btn" onclick="reiniciarJuego()">REINICIAR</button>
+            <a href="menu.html" style="text-decoration: none;">
+                <button class="app-inventor-btn">MENU</button>
+            </a>
+        </div>
+
+    </div>
+
+    <!-- --- LÓGICA DE APP INVENTOR SIMULADA --- -->
+    <script>
+        const canvas = document.getElementById('canvas1');
+        const globo = document.getElementById('globo');
+        const scoreDisplay = document.getElementById('score-display');
+
+        let puntos = 0;
+        let juegoActivo = true;
+        let velocidadFlechas = 3.5;
+        let listaFlechas = [];
+        let timerFlechas;
+
+        // Formatear puntaje para que siempre muestre dos dígitos (ej: "00", "05", "12")
+        function actualizarMarcador() {
+            scoreDisplay.textContent = puntos < 10 ? '0' + puntos : puntos;
+        }
+
+        // --- SEGUIMIENTO TOUCH / MOUSE (Mover el Globo) ---
+        canvas.addEventListener('mousemove', (e) => {
+            if (!juegoActivo) return;
+            posicionarGlobo(e.offsetX);
+        });
+
+        canvas.addEventListener('touchmove', (e) => {
+            if (!juegoActivo) return;
+            const rect = canvas.getBoundingClientRect();
+            const touchX = e.touches[0].clientX - rect.left;
+            posicionarGlobo(touchX);
+        });
+
+        function posicionarGlobo(xCoordenada) {
+            let nuevaX = xCoordenada - 27; // Centrar con respecto al puntero
+            
+            // Limitar dentro de los bordes izquierdo y derecho del lienzo
+            if (nuevaX < 0) nuevaX = 0;
+            if (nuevaX > canvas.clientWidth - 55) nuevaX = canvas.clientWidth - 55;
+            
+            globo.style.left = nuevaX + 'px';
+        }
+
+        // --- COMPONENTE RELOJ: GENERAR FLECHAS ---
+        function generarFlecha() {
+            if (!juegoActivo) return;
+
+            const flecha = document.createElement('div');
+            flecha.classList.add('arrow');
+            
+            // Spawn aleatorio en horizontal
+            const xAleatoria = Math.random() * (canvas.clientWidth - 20);
+            flecha.style.left = xAleatoria + 'px';
+            flecha.style.top = '-60px';
+
+            canvas.appendChild(flecha);
+            listaFlechas.push(flecha);
+        }
+
+        // --- BUCLE PRINCIPAL DEL SISTEMA ---
+        function loopJuego() {
+            if (!juegoActivo) return;
+
+            for (let i = listaFlechas.length - 1; i >= 0; i--) {
+                const f = listaFlechas[i];
+                let topActual = parseFloat(f.style.top);
+                
+                topActual += velocidadFlechas;
+                f.style.top = topActual + 'px';
+
+                // Si la flecha toca el suelo sin tocar al globo
+                if (topActual > canvas.clientHeight - 70) {
+                    f.remove();
+                    listaFlechas.splice(i, 1);
+                    puntos++;
+                    actualizarMarcador();
+
+                    // Sube la velocidad gradualmente cada 5 puntos
+                    if (puntos % 5 === 0) {
+                        velocidadFlechas += 0.6;
+                    }
+                    continue;
+                }
+
+                // Chequeo de colisión entre el Sprite del Globo y las Flechas
+                if (verificarChoque(globo, f)) {
+                    perderPartida();
+                }
+            }
+
+            requestAnimationFrame(loopJuego);
+        }
+
+        function verificarChoque(objGlobo, objFlecha) {
+            const rGlobo = objGlobo.getBoundingClientRect();
+            const rFlecha = objFlecha.getBoundingClientRect();
+
+            return !(
+                rGlobo.top > rFlecha.bottom ||
+                rGlobo.right < rFlecha.left ||
+                rGlobo.bottom < rFlecha.top ||
+                rGlobo.left > rFlecha.right
+            );
+        }
+
+        // --- CONTROLES DE ESTADO ---
+        function perderPartida() {
+            juegoActivo = false;
+            clearInterval(timerFlechas);
+            scoreDisplay.textContent = "💥"; // Efecto de explosión en el marcador
+            globo.style.backgroundColor = "#b0bec5"; // Globo desinflado/gris
+        }
+
+        function reiniciarJuego() {
+            // Eliminar elementos anteriores
+            listaFlechas.forEach(f => f.remove());
+            listaFlechas = [];
+
+            puntos = 0;
+            velocidadFlechas = 3.5;
+            juegoActivo = true;
+            
+            actualizarMarcador();
+            globo.style.backgroundColor = "#81d4fa";
+            globo.style.left = "145px";
+
+            clearInterval(timerFlechas);
+            timerFlechas = setInterval(generarFlecha, 900); // Aparece flecha cada 900ms
+            loopJuego();
+        }
+
+        // Lanzamiento inicial automático
+        timerFlechas = setInterval(generarFlecha, 900);
+        loopJuego();
+    </script>
+</body>
+</html>

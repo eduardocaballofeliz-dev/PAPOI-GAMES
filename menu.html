@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menú de Juegos - Screen2</title>
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Black', Impact, sans-serif;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Contenedor simulador del Celular */
+        .phone-container {
+            width: 360px;
+            height: 740px;
+            background: #ffffff;
+            border: 12px solid #222;
+            border-radius: 36px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Encabezado fijo superior ("MENU") */
+        .menu-header {
+            width: 100%;
+            padding: 15px 0;
+            text-align: center;
+            background-color: #ffffff;
+            font-size: 24px;
+            font-weight: bold;
+            color: #000000;
+            border-bottom: 2px solid #e0e0e0;
+            letter-spacing: 1px;
+        }
+
+        /* Disposición con Desplazamiento Vertical (Scroll) */
+        .scroll-menu-container {
+            flex: 1;
+            width: 100%;
+            padding: 10px;
+            overflow-y: auto; /* Activa el scroll vertical igual que en App Inventor */
+            background-color: #f5f5f5;
+            display: flex;
+            flex-direction: column;
+            gap: 12px; /* Espaciado entre los botones */
+        }
+
+        /* Ocultar barra de scroll estética para que se vea más limpio */
+        .scroll-menu-container::-webkit-scrollbar {
+            width: 6px;
+        }
+        .scroll-menu-container::-webkit-scrollbar-thumb {
+            background-color: #cccccc;
+            border-radius: 4px;
+        }
+
+        /* --- BOTONES DEL MENÚ (ESTILO APP INVENTOR) --- */
+        .menu-button {
+            width: 100%;
+            height: 160px; /* Altura ideal para que quepan cómodamente en la lista */
+            border: 2px solid #444444;
+            border-radius: 4px;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        /* Efecto feedback al pasar el mouse o presionar */
+        .menu-button:hover {
+            transform: scale(0.98);
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.4);
+        }
+
+        /* Texto superpuesto centrado en cada botón */
+        .menu-button span {
+            font-size: 26px;
+            color: #333333; /* Color oscuro semitransparente */
+            text-align: center;
+            text-transform: uppercase;
+            padding: 5px 15px;
+            z-index: 2;
+            pointer-events: none; /* Evita interferencias al hacer clic */
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.8); /* Sombra clara para leer sobre fondos oscuros */
+        }
+
+        /* --- ASIGNACIÓN DE IMÁGENES CARGADAS --- */
+
+        #btn-tres-en-raya {
+            background-image: url('El gato.jpeg');
+        }
+
+        #btn-carreritas {
+            background-image: url('Carreras.jpeg');
+        }
+
+        #btn-dibujar {
+            background-image: url('Paint.jpeg');
+        }
+
+        #btn-protege-globo {
+            background-image: url('Cuida el globo.jpeg');
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        
+        <div class="menu-header">MENU</div>
+
+        <div class="scroll-menu-container">
+            
+            <div id="btn-tres-en-raya" class="menu-button" onclick="abrirJuego('Tres en Raya')">
+                <span>Tres en Raya</span>
+            </div>
+
+            <div id="btn-carreritas" class="menu-button" onclick="abrirJuego('Carreritas')">
+                <span>Carreritas</span>
+            </div>
+
+            <div id="btn-dibujar" class="menu-button" onclick="abrirJuego('Dibujar')">
+                <span>Dibujar</span>
+            </div>
+
+            <div id="btn-protege-globo" class="menu-button" onclick="abrirJuego('Protege el Globo')">
+                <span>Protege el Globo</span>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Función asignada a los botones para gestionar la navegación real
+        function abrirJuego(nombreJuego) {
+            console.log("Cargando: " + nombreJuego);
+            
+            // Redirecciones dinámicas basadas en los archivos asignados
+            if (nombreJuego === 'Tres en Raya') {
+                window.location.href = 'gato.html'; 
+            } 
+            else if (nombreJuego === 'Carreritas') {
+                window.location.href = 'carreras.html';
+            } 
+            else if (nombreJuego === 'Dibujar') {
+                window.location.href = 'paint.html';
+            } 
+            else if (nombreJuego === 'Protege el Globo') {
+                window.location.href = 'globo.html';
+            } 
+        }
+    </script>
+</body>
+</html>

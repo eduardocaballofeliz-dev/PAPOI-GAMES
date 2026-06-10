@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Papoi Game - Splash Screen</title>
+    <style>
+        /* --- ESTILOS CSS --- */
+        
+        /* Reset básico y centrado en la pantalla de la PC */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial Black', Impact, sans-serif;
+        }
+
+        body {
+            background-color: #1a1a1a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Contenedor del Celular (Simulación del visor de App Inventor) */
+        .phone-container {
+            width: 360px;
+            height: 740px;
+            background: #000;
+            border: 12px solid #222;
+            border-radius: 36px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Pantalla del juego */
+        .screen {
+            width: 100%;
+            height: 100%;
+            /* Degradado azul y morado oscuro idéntico a tu imagen */
+            background: radial-gradient(circle at center, #1b1259 0%, #050522 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Elementos flotantes del fondo */
+        .shapes {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.3;
+        }
+
+        .shape {
+            position: absolute;
+            color: #4da6ff;
+            font-size: 20px;
+        }
+
+        /* Contenedor de Texto */
+        .title-container {
+            text-align: center;
+            z-index: 2;
+            margin-bottom: 40px;
+        }
+
+        /* --- EFECTO GLITCH (DISTORSIÓN TEXTO PAPOI GAME) --- */
+        .glitch {
+            font-size: 4.5rem;
+            font-weight: 900;
+            line-height: 0.95;
+            color: #fff;
+            letter-spacing: 2px;
+            position: relative;
+            display: inline-block;
+        }
+
+        .game-text {
+            font-size: 4rem;
+        }
+
+        /* Capas de color para el efecto desfasado (Cian y Magenta) */
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: transparent;
+        }
+
+        /* Capa Cian/Azul */
+        .glitch::before {
+            left: 3px;
+            text-shadow: -2px 0 #00ffff;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+
+        /* Capa Magenta/Roja */
+        .glitch::after {
+            left: -3px;
+            text-shadow: -2px 0 #ff007f;
+            clip: rect(85px, 450px, 140px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        /* Animaciones del Glitch */
+        @keyframes glitch-anim {
+            0% { clip: rect(31px, 9999px, 94px, 0); }
+            10% { clip: rect(112px, 9999px, 76px, 0); }
+            20% { clip: rect(85px, 9999px, 5px, 0); }
+            30% { clip: rect(27px, 9999px, 115px, 0); }
+            40% { clip: rect(73px, 9999px, 29px, 0); }
+            50% { clip: rect(118px, 9999px, 142px, 0); }
+            60% { clip: rect(9px, 9999px, 53px, 0); }
+            70% { clip: rect(67px, 9999px, 88px, 0); }
+            80% { clip: rect(138px, 9999px, 11px, 0); }
+            90% { clip: rect(42px, 9999px, 120px, 0); }
+            100% { clip: rect(88px, 9999px, 94px, 0); }
+        }
+
+        @keyframes glitch-anim2 {
+            0% { clip: rect(76px, 9999px, 116px, 0); }
+            11% { clip: rect(43px, 9999px, 98px, 0); }
+            22% { clip: rect(122px, 9999px, 14px, 0); }
+            33% { clip: rect(5px, 9999px, 137px, 0); }
+            44% { clip: rect(92px, 9999px, 47px, 0); }
+            55% { clip: rect(135px, 9999px, 82px, 0); }
+            66% { clip: rect(21px, 9999px, 104px, 0); }
+            77% { clip: rect(109px, 9999px, 63px, 0); }
+            88% { clip: rect(54px, 9999px, 125px, 0); }
+            100% { clip: rect(19px, 9999px, 85px, 0); }
+        }
+
+        /* Botón START */
+        .start-button {
+            background: transparent;
+            border: none;
+            color: #8ae2ff;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            letter-spacing: 2px;
+            transition: transform 0.2s, color 0.2s;
+            outline: none;
+        }
+
+        .start-button:hover {
+            color: #fff;
+            transform: scale(1.1);
+        }
+
+        .start-button:active {
+            transform: scale(0.95);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        <div class="screen">
+            
+            <div class="shapes">
+                <div class="shape triangle" style="top: 15%; left: 15%;">▲</div>
+                <div class="shape circle" style="top: 25%; right: 20%;">○</div>
+                <div class="shape cross" style="bottom: 30%; left: 10%;">×</div>
+                <div class="shape square" style="bottom: 20%; right: 15%;">□</div>
+                <div class="shape triangle" style="bottom: 8%; left: 40%; transform: rotate(180deg);">▲</div>
+            </div>
+
+            <div class="title-container">
+                <h1 class="glitch" data-text="PAPOI">PAPOI</h1>
+                <h1 class="glitch game-text" data-text="GAME">GAME</h1>
+            </div>
+
+            <a href="menu.html" style="text-decoration: none; z-index: 2;">
+                <button id="btn-start" class="start-button">
+                    START ➔
+                </button>
+            </a>
+            
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const startButton = document.getElementById("btn-start");
+
+            // Evento al dar clic en START
+            startButton.addEventListener("click", () => {
+                // Pequeño flash blanco/cian en el botón al presionarlo
+                startButton.style.textShadow = "0 0 10px #fff, 0 0 20px #00ffff";
+                console.log("Redirigiendo a menu.html...");
+            });
+
+            // Reemplazo del "Clock1" de App Inventor: Mueve ligeramente las figuras del fondo
+            const shapes = document.querySelectorAll('.shape');
+            setInterval(() => {
+                shapes.forEach(shape => {
+                    const moveX = (Math.random() - 0.5) * 12;
+                    const moveY = (Math.random() - 0.5) * 12;
+                    shape.style.transform = `translate(${moveX}px, ${moveY}px)`;
+                    shape.style.transition = "transform 1.5s ease-in-out";
+                });
+            }, 1200); 
+        });
+    </script>
+</body>
+</html>
